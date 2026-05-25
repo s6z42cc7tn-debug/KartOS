@@ -1,0 +1,1286 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KartOS – Kartbahn Management</title>
+<style>
+
+
+:root {
+  --black: #0e0e0e;
+  --white: #fafaf8;
+  --grey-1: #1a1a1a;
+  --grey-2: #2a2a2a;
+  --grey-3: #444;
+  --grey-4: #888;
+  --grey-5: #ccc;
+  --grey-6: #ebebeb;
+  --accent: #e8441a;
+  --accent-dim: rgba(232,68,26,0.12);
+  --green: #2ecc71;
+  --yellow: #f0b429;
+  --red: #e8441a;
+  --blue: #3b82f6;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  background: var(--black);
+  color: var(--white);
+  height: 100vh;
+  overflow: hidden;
+}
+
+/* ─── SCREENS ─── */
+.screen { display:none; width:100%; height:100vh; }
+.screen.active { display:flex; }
+
+/* ══════════════════════════════════
+   LOGIN SCREEN
+══════════════════════════════════ */
+#login {
+  background: var(--black);
+  align-items: stretch;
+}
+
+.login-left {
+  flex: 1;
+  background: var(--grey-1);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 48px;
+  position: relative;
+  overflow: hidden;
+}
+
+.login-left::before {
+  content: '';
+  position: absolute;
+  bottom: -120px;
+  left: -120px;
+  width: 420px;
+  height: 420px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(232,68,26,0.18) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.login-left::after {
+  content: '';
+  position: absolute;
+  top: -60px;
+  right: -60px;
+  width: 280px;
+  height: 280px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(232,68,26,0.08) 0%, transparent 70%);
+}
+
+.logo-mark {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  z-index: 1;
+}
+
+.logo-icon {
+  width: 36px;
+  height: 36px;
+  background: var(--accent);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.logo-icon svg { width:20px; height:20px; }
+
+.logo-name {
+  font-family: 'Segoe UI', system-ui, sans-serif; letter-spacing: -0.01em;
+  font-weight: 800;
+  font-size: 20px;
+  letter-spacing: 0.04em;
+  color: var(--white);
+}
+
+.login-tagline {
+  z-index: 1;
+}
+
+.login-tagline h1 {
+  font-family: 'Segoe UI', system-ui, sans-serif; letter-spacing: -0.01em;
+  font-weight: 700;
+  font-size: 42px;
+  line-height: 1.1;
+  color: var(--white);
+  margin-bottom: 16px;
+}
+
+.login-tagline h1 span { color: var(--accent); }
+
+.login-tagline p {
+  font-size: 14px;
+  color: var(--grey-4);
+  line-height: 1.6;
+  max-width: 320px;
+}
+
+/* Kart track illustration */
+.track-svg {
+  position: absolute;
+  bottom: 80px;
+  right: -20px;
+  opacity: 0.06;
+  width: 300px;
+}
+
+.login-right {
+  width: 440px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 64px 52px;
+  background: var(--black);
+  border-left: 1px solid var(--grey-2);
+}
+
+.login-right h2 {
+  font-family: 'Segoe UI', system-ui, sans-serif; letter-spacing: -0.01em;
+  font-weight: 600;
+  font-size: 22px;
+  margin-bottom: 8px;
+}
+
+.login-right p {
+  font-size: 13px;
+  color: var(--grey-4);
+  margin-bottom: 40px;
+}
+
+.form-group {
+  margin-bottom: 20px;
+}
+
+.form-group label {
+  display: block;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--grey-4);
+  margin-bottom: 8px;
+}
+
+.form-group input {
+  width: 100%;
+  background: var(--grey-1);
+  border: 1px solid var(--grey-2);
+  border-radius: 8px;
+  padding: 13px 16px;
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  font-size: 14px;
+  color: var(--white);
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.form-group input:focus {
+  border-color: var(--accent);
+}
+
+.form-group input::placeholder { color: var(--grey-3); }
+
+.btn-login {
+  width: 100%;
+  background: var(--accent);
+  border: none;
+  border-radius: 8px;
+  padding: 14px;
+  font-family: 'Segoe UI', system-ui, sans-serif; letter-spacing: -0.01em;
+  font-weight: 600;
+  font-size: 14px;
+  letter-spacing: 0.06em;
+  color: white;
+  cursor: pointer;
+  margin-top: 8px;
+  transition: opacity 0.2s, transform 0.1s;
+}
+
+.btn-login:hover { opacity: 0.88; }
+.btn-login:active { transform: scale(0.98); }
+
+.login-hint {
+  margin-top: 20px;
+  font-size: 11px;
+  color: var(--grey-3);
+  text-align: center;
+}
+
+/* ══════════════════════════════════
+   APP SHELL
+══════════════════════════════════ */
+#app {
+  flex-direction: row;
+  background: #111;
+}
+
+/* Sidebar */
+.sidebar {
+  width: 220px;
+  flex-shrink: 0;
+  background: var(--grey-1);
+  border-right: 1px solid var(--grey-2);
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+}
+
+.sidebar-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 22px 20px;
+  border-bottom: 1px solid var(--grey-2);
+}
+
+.sidebar-logo .logo-icon { width:28px; height:28px; border-radius:6px; }
+.sidebar-logo .logo-icon svg { width:16px; height:16px; }
+
+.sidebar-logo span {
+  font-family: 'Segoe UI', system-ui, sans-serif; letter-spacing: -0.01em;
+  font-weight: 800;
+  font-size: 16px;
+  letter-spacing: 0.04em;
+}
+
+.nav-section {
+  padding: 16px 12px 8px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--grey-3);
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  margin: 1px 6px;
+  border-radius: 8px;
+  font-size: 13px;
+  color: var(--grey-4);
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.nav-item svg { width:16px; height:16px; flex-shrink:0; }
+
+.nav-item:hover { background: var(--grey-2); color: var(--white); }
+
+.nav-item.active {
+  background: var(--accent-dim);
+  color: var(--accent);
+  font-weight: 500;
+}
+
+.sidebar-bottom {
+  margin-top: auto;
+  padding: 16px;
+  border-top: 1px solid var(--grey-2);
+}
+
+.user-chip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.user-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Segoe UI', system-ui, sans-serif; letter-spacing: -0.01em;
+  font-weight: 700;
+  font-size: 12px;
+  color: white;
+  flex-shrink: 0;
+}
+
+.user-info { min-width: 0; }
+.user-name { font-size: 12px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.user-role { font-size: 10px; color: var(--grey-4); }
+
+.logout-btn {
+  margin-left: auto;
+  background: none;
+  border: none;
+  color: var(--grey-4);
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 4px;
+  transition: color 0.15s;
+  flex-shrink: 0;
+}
+.logout-btn:hover { color: var(--accent); }
+
+/* Main content */
+.main {
+  flex: 1;
+  overflow-y: auto;
+  background: #111;
+}
+
+/* Pages */
+.page { display: none; padding: 32px 36px; animation: fadeIn 0.2s ease; }
+.page.active { display: block; }
+
+@keyframes fadeIn { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:none; } }
+
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 28px;
+}
+
+.page-title {
+  font-family: 'Segoe UI', system-ui, sans-serif; letter-spacing: -0.01em;
+  font-weight: 700;
+  font-size: 24px;
+}
+
+.page-sub {
+  font-size: 13px;
+  color: var(--grey-4);
+  margin-top: 2px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 18px;
+  border-radius: 8px;
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  font-weight: 500;
+  font-size: 13px;
+  cursor: pointer;
+  border: none;
+  transition: opacity 0.15s;
+}
+.btn:hover { opacity: 0.85; }
+.btn-primary { background: var(--accent); color: white; }
+.btn-ghost { background: var(--grey-2); color: var(--white); }
+
+/* ─── STATS ROW ─── */
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  margin-bottom: 28px;
+}
+
+.stat-card {
+  background: var(--grey-1);
+  border: 1px solid var(--grey-2);
+  border-radius: 12px;
+  padding: 20px;
+}
+
+.stat-label {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--grey-4);
+  margin-bottom: 10px;
+}
+
+.stat-value {
+  font-family: 'Segoe UI', system-ui, sans-serif; letter-spacing: -0.01em;
+  font-weight: 700;
+  font-size: 32px;
+  line-height: 1;
+}
+
+.stat-delta {
+  font-size: 11px;
+  color: var(--green);
+  margin-top: 6px;
+}
+.stat-delta.warn { color: var(--yellow); }
+.stat-delta.danger { color: var(--red); }
+
+/* ─── TABLE ─── */
+.table-card {
+  background: var(--grey-1);
+  border: 1px solid var(--grey-2);
+  border-radius: 12px;
+  overflow: hidden;
+  margin-bottom: 20px;
+}
+
+.table-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--grey-2);
+}
+
+.table-title {
+  font-family: 'Segoe UI', system-ui, sans-serif; letter-spacing: -0.01em;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.search-input {
+  background: var(--grey-2);
+  border: 1px solid var(--grey-2);
+  border-radius: 6px;
+  padding: 7px 12px;
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  font-size: 12px;
+  color: var(--white);
+  outline: none;
+  width: 200px;
+}
+.search-input::placeholder { color: var(--grey-4); }
+
+table { width: 100%; border-collapse: collapse; }
+thead tr { border-bottom: 1px solid var(--grey-2); }
+th {
+  padding: 10px 20px;
+  text-align: left;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--grey-4);
+}
+td {
+  padding: 13px 20px;
+  font-size: 13px;
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+}
+tr:last-child td { border-bottom: none; }
+tbody tr { cursor: pointer; transition: background 0.12s; }
+tbody tr:hover { background: rgba(255,255,255,0.03); }
+
+/* Badge */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 500;
+}
+.badge::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.badge-green { background: rgba(46,204,113,0.12); color: var(--green); }
+.badge-green::before { background: var(--green); }
+.badge-yellow { background: rgba(240,180,41,0.12); color: var(--yellow); }
+.badge-yellow::before { background: var(--yellow); }
+.badge-red { background: rgba(232,68,26,0.12); color: var(--red); }
+.badge-red::before { background: var(--red); }
+.badge-blue { background: rgba(59,130,246,0.12); color: var(--blue); }
+.badge-blue::before { background: var(--blue); }
+
+/* ─── MODAL / DETAIL PANEL ─── */
+.panel-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.6);
+  z-index: 100;
+  backdrop-filter: blur(2px);
+}
+.panel-overlay.open { display: flex; align-items: center; justify-content: center; }
+
+.panel {
+  background: var(--grey-1);
+  border: 1px solid var(--grey-2);
+  border-radius: 16px;
+  width: 520px;
+  max-height: 80vh;
+  overflow-y: auto;
+  padding: 28px;
+  animation: slideUp 0.2s ease;
+}
+
+@keyframes slideUp { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:none; } }
+
+.panel-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 24px;
+}
+.panel-close {
+  background: var(--grey-2);
+  border: none;
+  color: var(--grey-4);
+  width: 30px;
+  height: 30px;
+  border-radius: 6px;
+  font-size: 16px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.panel-close:hover { color: var(--white); }
+
+.panel-kart-id {
+  font-family: 'Segoe UI', system-ui, sans-serif; letter-spacing: -0.01em;
+  font-weight: 700;
+  font-size: 20px;
+}
+.panel-kart-model { font-size: 13px; color: var(--grey-4); margin-top: 2px; }
+
+.detail-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.detail-item {
+  background: var(--grey-2);
+  border-radius: 8px;
+  padding: 12px 14px;
+}
+.detail-item-label { font-size: 10px; color: var(--grey-4); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 4px; }
+.detail-item-value { font-size: 14px; font-weight: 500; }
+
+.section-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--grey-4);
+  margin: 20px 0 10px;
+}
+
+.history-item {
+  display: flex;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--grey-2);
+  font-size: 12px;
+}
+.history-item:last-child { border-bottom: none; }
+.history-date { color: var(--grey-4); flex-shrink: 0; width: 90px; }
+.history-text { flex: 1; }
+
+/* ─── DASHBOARD CHARTS PLACEHOLDER ─── */
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px; }
+
+.mini-chart {
+  background: var(--grey-1);
+  border: 1px solid var(--grey-2);
+  border-radius: 12px;
+  padding: 20px;
+}
+.mini-chart-title { font-size: 12px; font-weight: 500; color: var(--grey-4); margin-bottom: 16px; }
+
+.bar-chart { display: flex; align-items: flex-end; gap: 6px; height: 80px; }
+.bar {
+  flex: 1;
+  border-radius: 4px 4px 0 0;
+  background: var(--grey-2);
+  position: relative;
+  transition: background 0.2s;
+}
+.bar:hover { background: var(--accent); }
+.bar-label { font-size: 9px; color: var(--grey-4); text-align: center; margin-top: 6px; }
+
+.donut-wrap { display: flex; align-items: center; gap: 20px; }
+.donut-legend { display: flex; flex-direction: column; gap: 8px; }
+.legend-row { display: flex; align-items: center; gap: 8px; font-size: 11px; color: var(--grey-4); }
+.legend-dot { width: 8px; height: 8px; border-radius: 2px; flex-shrink: 0; }
+
+/* Recent activity */
+.activity-list { display: flex; flex-direction: column; gap: 0; }
+.activity-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 20px;
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+  font-size: 12px;
+}
+.activity-item:last-child { border-bottom: none; }
+.activity-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 14px;
+}
+.activity-text { flex: 1; }
+.activity-text strong { font-weight: 500; color: var(--white); }
+.activity-text span { color: var(--grey-4); }
+.activity-time { color: var(--grey-4); flex-shrink: 0; }
+
+/* Wartung page */
+.kanban { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.kanban-col {
+  background: var(--grey-1);
+  border: 1px solid var(--grey-2);
+  border-radius: 12px;
+  padding: 16px;
+}
+.kanban-col-title {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--grey-4);
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.col-count {
+  background: var(--grey-2);
+  color: var(--grey-4);
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  font-size: 11px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.kanban-card {
+  background: var(--grey-2);
+  border-radius: 8px;
+  padding: 14px;
+  margin-bottom: 10px;
+  cursor: pointer;
+  transition: border-color 0.15s;
+  border: 1px solid transparent;
+}
+.kanban-card:hover { border-color: var(--accent); }
+.kanban-card-id { font-size: 10px; color: var(--grey-4); margin-bottom: 4px; font-family: monospace; }
+.kanban-card-title { font-size: 13px; font-weight: 500; margin-bottom: 8px; }
+.kanban-card-meta { display: flex; align-items: center; justify-content: space-between; font-size: 11px; color: var(--grey-4); }
+.priority-dot { width: 8px; height: 8px; border-radius: 50%; }
+
+/* Kunden page table */
+</style>
+</head>
+<body>
+
+<!-- ══ LOGIN ══ -->
+<div id="login" class="screen active">
+  <div class="login-left">
+    <div class="logo-mark">
+      <div class="logo-icon">
+        <svg viewBox="0 0 20 20" fill="none">
+          <path d="M3 14 Q3 10 10 10 Q17 10 17 14" stroke="white" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="10" cy="7" r="3" stroke="white" stroke-width="2"/>
+          <circle cx="4" cy="15" r="1.5" fill="white"/>
+          <circle cx="16" cy="15" r="1.5" fill="white"/>
+        </svg>
+      </div>
+      <span class="logo-name">KartOS</span>
+    </div>
+
+    <svg class="track-svg" viewBox="0 0 300 200" fill="none">
+      <rect x="20" y="20" width="260" height="160" rx="60" stroke="white" stroke-width="12" fill="none"/>
+      <rect x="60" y="60" width="180" height="80" rx="30" stroke="white" stroke-width="8" fill="none"/>
+    </svg>
+
+    <div class="login-tagline">
+      <h1>Kart&shy;bahn.<br><span>Perfekt</span><br>verwaltet.</h1>
+      <p>Vollständiges Management für Fahrzeuge, Wartung, Strecke und Kunden – in einer Oberfläche.</p>
+    </div>
+  </div>
+
+  <div class="login-right">
+    <h2>Willkommen zurück</h2>
+    <p>Bitte melden Sie sich mit Ihren Zugangsdaten an.</p>
+
+    <div class="form-group">
+      <label>Benutzername</label>
+      <input type="text" placeholder="z. B. admin@kartbahn.de" id="loginUser" value="admin@kartbahn.de" onkeydown="if(event.key==='Enter')doLogin()"/>
+    </div>
+    <div class="form-group">
+      <label>Passwort</label>
+      <input type="password" placeholder="••••••••" id="loginPass" value="12345678" onkeydown="if(event.key==='Enter')doLogin()"/>
+    </div>
+    <button type="button" class="btn-login" onclick="doLogin()">Anmelden →</button>
+    <div class="login-hint">Demo-Zugangsdaten bereits eingetragen</div>
+  </div>
+</div>
+
+<!-- ══ APP ══ -->
+<div id="app" class="screen">
+
+  <!-- Sidebar -->
+  <nav class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon">
+        <svg viewBox="0 0 20 20" fill="none">
+          <path d="M3 14 Q3 10 10 10 Q17 10 17 14" stroke="white" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="10" cy="7" r="3" stroke="white" stroke-width="2"/>
+          <circle cx="4" cy="15" r="1.5" fill="white"/>
+          <circle cx="16" cy="15" r="1.5" fill="white"/>
+        </svg>
+      </div>
+      <span>KartOS</span>
+    </div>
+
+    <div class="nav-section">Übersicht</div>
+    <div class="nav-item active" onclick="showPage('dashboard', this)">
+      <svg viewBox="0 0 16 16" fill="none"><rect x="1" y="1" width="6" height="6" rx="1.5" stroke="currentColor" stroke-width="1.5"/><rect x="9" y="1" width="6" height="6" rx="1.5" stroke="currentColor" stroke-width="1.5"/><rect x="1" y="9" width="6" height="6" rx="1.5" stroke="currentColor" stroke-width="1.5"/><rect x="9" y="9" width="6" height="6" rx="1.5" stroke="currentColor" stroke-width="1.5"/></svg>
+      Dashboard
+    </div>
+
+    <div class="nav-section">Betrieb</div>
+    <div class="nav-item" onclick="showPage('karts', this)">
+      <svg viewBox="0 0 16 16" fill="none"><path d="M1 10 Q1 7 8 7 Q15 7 15 10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="3" cy="11" r="2" stroke="currentColor" stroke-width="1.5"/><circle cx="13" cy="11" r="2" stroke="currentColor" stroke-width="1.5"/><circle cx="8" cy="5" r="2" stroke="currentColor" stroke-width="1.5"/></svg>
+      Kartverwaltung
+    </div>
+    <div class="nav-item" onclick="showPage('wartung', this)">
+      <svg viewBox="0 0 16 16" fill="none"><path d="M2 14 L9 7 M9 7 Q9 3 13 3 Q11 5 12 6 Q13 7 15 5 Q15 9 11 9 L9 7 Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Wartungsaufträge
+    </div>
+    <div class="nav-item" onclick="showPage('kunden', this)">
+      <svg viewBox="0 0 16 16" fill="none"><circle cx="6" cy="5" r="3" stroke="currentColor" stroke-width="1.5"/><path d="M1 14 Q1 10 6 10 Q11 10 11 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M12 7 L14 9 M14 7 L12 9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="13" cy="5" r="2" stroke="currentColor" stroke-width="1.5"/></svg>
+      Kunden
+    </div>
+    <div class="nav-item" onclick="showPage('strecke', this)">
+      <svg viewBox="0 0 16 16" fill="none"><rect x="1" y="1" width="14" height="14" rx="5" stroke="currentColor" stroke-width="1.5" fill="none"/><rect x="4" y="4" width="8" height="8" rx="2.5" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>
+      Streckenplan
+    </div>
+
+    <div class="sidebar-bottom">
+      <div class="user-chip">
+        <div class="user-avatar">ML</div>
+        <div class="user-info">
+          <div class="user-name">Max Lehmann</div>
+          <div class="user-role">Geschäftsführung</div>
+        </div>
+        <button class="logout-btn" onclick="doLogout()" title="Abmelden">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M5 2H2v10h3M9 10l3-3-3-3M12 7H5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main -->
+  <main class="main">
+
+    <!-- ─ Dashboard ─ -->
+    <div id="page-dashboard" class="page active">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Dashboard</div>
+          <div class="page-sub">Samstag, 23. Mai 2026</div>
+        </div>
+        <button class="btn btn-ghost">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 1v2M7 11v2M1 7h2M11 7h2M3 3l1.5 1.5M9.5 9.5L11 11M3 11l1.5-1.5M9.5 4.5L11 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          Aktualisieren
+        </button>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-label">Karts gesamt</div>
+          <div class="stat-value">18</div>
+          <div class="stat-delta">↑ 2 neue diese Woche</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Einsatzbereit</div>
+          <div class="stat-value" style="color:var(--green)">14</div>
+          <div class="stat-delta">77 % Verfügbarkeit</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">In Wartung</div>
+          <div class="stat-value" style="color:var(--yellow)">3</div>
+          <div class="stat-delta warn">⚠ 1 überfällig</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Heute Fahrten</div>
+          <div class="stat-value">142</div>
+          <div class="stat-delta">↑ 18 % vs. Vorwoche</div>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="mini-chart">
+          <div class="mini-chart-title">Fahrten pro Tag (diese Woche)</div>
+          <div class="bar-chart">
+            <div style="display:flex;flex-direction:column;align-items:center;flex:1">
+              <div class="bar" style="height:52px"></div>
+              <div class="bar-label">Mo</div>
+            </div>
+            <div style="display:flex;flex-direction:column;align-items:center;flex:1">
+              <div class="bar" style="height:68px"></div>
+              <div class="bar-label">Di</div>
+            </div>
+            <div style="display:flex;flex-direction:column;align-items:center;flex:1">
+              <div class="bar" style="height:44px"></div>
+              <div class="bar-label">Mi</div>
+            </div>
+            <div style="display:flex;flex-direction:column;align-items:center;flex:1">
+              <div class="bar" style="height:76px"></div>
+              <div class="bar-label">Do</div>
+            </div>
+            <div style="display:flex;flex-direction:column;align-items:center;flex:1">
+              <div class="bar" style="height:60px"></div>
+              <div class="bar-label">Fr</div>
+            </div>
+            <div style="display:flex;flex-direction:column;align-items:center;flex:1">
+              <div class="bar" style="height:80px;background:var(--accent)"></div>
+              <div class="bar-label">Sa</div>
+            </div>
+            <div style="display:flex;flex-direction:column;align-items:center;flex:1">
+              <div class="bar" style="height:36px"></div>
+              <div class="bar-label">So</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mini-chart">
+          <div class="mini-chart-title">Kart-Status Übersicht</div>
+          <div class="donut-wrap">
+            <svg width="80" height="80" viewBox="0 0 80 80">
+              <circle cx="40" cy="40" r="30" fill="none" stroke="#2a2a2a" stroke-width="12"/>
+              <circle cx="40" cy="40" r="30" fill="none" stroke="var(--green)" stroke-width="12"
+                stroke-dasharray="103 85" stroke-dashoffset="0" stroke-linecap="round"/>
+              <circle cx="40" cy="40" r="30" fill="none" stroke="var(--yellow)" stroke-width="12"
+                stroke-dasharray="37 151" stroke-dashoffset="-103" stroke-linecap="round"/>
+              <circle cx="40" cy="40" r="30" fill="none" stroke="var(--red)" stroke-width="12"
+                stroke-dasharray="20 168" stroke-dashoffset="-140" stroke-linecap="round"/>
+            </svg>
+            <div class="donut-legend">
+              <div class="legend-row"><div class="legend-dot" style="background:var(--green)"></div>Einsatzbereit · 14</div>
+              <div class="legend-row"><div class="legend-dot" style="background:var(--yellow)"></div>In Wartung · 3</div>
+              <div class="legend-row"><div class="legend-dot" style="background:var(--red)"></div>Außer Betrieb · 1</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="table-card">
+        <div class="table-header">
+          <div class="table-title">Letzte Aktivitäten</div>
+        </div>
+        <div class="activity-list">
+          <div class="activity-item">
+            <div class="activity-icon" style="background:rgba(46,204,113,0.1)">✓</div>
+            <div class="activity-text"><strong>Kart #K-07</strong> <span>wurde freigegeben – Ölwechsel abgeschlossen</span></div>
+            <div class="activity-time">vor 12 Min.</div>
+          </div>
+          <div class="activity-item">
+            <div class="activity-icon" style="background:rgba(240,180,41,0.1)">⚙</div>
+            <div class="activity-text"><strong>Wartungsauftrag W-031</strong> <span>erstellt für Kart #K-12 (Bremsinspektion)</span></div>
+            <div class="activity-time">vor 38 Min.</div>
+          </div>
+          <div class="activity-item">
+            <div class="activity-icon" style="background:rgba(59,130,246,0.1)">👤</div>
+            <div class="activity-text"><strong>Neuer Kunde</strong> <span>Tim Schneider registriert</span></div>
+            <div class="activity-time">vor 1 Std.</div>
+          </div>
+          <div class="activity-item">
+            <div class="activity-icon" style="background:rgba(232,68,26,0.1)">!</div>
+            <div class="activity-text"><strong>Kart #K-03</strong> <span>außer Betrieb gesetzt – Motorschaden</span></div>
+            <div class="activity-time">vor 2 Std.</div>
+          </div>
+          <div class="activity-item">
+            <div class="activity-icon" style="background:rgba(46,204,113,0.1)">✓</div>
+            <div class="activity-text"><strong>142 Fahrten</strong> <span>heute bisher erfasst</span></div>
+            <div class="activity-time">laufend</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─ Kartverwaltung ─ -->
+    <div id="page-karts" class="page">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Kartverwaltung</div>
+          <div class="page-sub">18 Fahrzeuge im Bestand</div>
+        </div>
+        <button class="btn btn-primary">+ Kart hinzufügen</button>
+      </div>
+
+      <div class="table-card">
+        <div class="table-header">
+          <div class="table-title">Alle Karts</div>
+          <input class="search-input" placeholder="🔍  Suchen …" />
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Modell</th>
+              <th>Baujahr</th>
+              <th>Betriebsstunden</th>
+              <th>Letzter Service</th>
+              <th>Nächster Service</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr onclick="openKartPanel('K-01','Sodi RX8','2022','312 h','15.04.2026','15.07.2026','green')">
+              <td style="font-family:monospace;color:var(--grey-4)">#K-01</td><td>Sodi RX8</td><td>2022</td><td>312 h</td><td>15.04.2026</td><td>15.07.2026</td><td><span class="badge badge-green">Einsatzbereit</span></td>
+            </tr>
+            <tr onclick="openKartPanel('K-02','Sodi RX8','2022','298 h','10.04.2026','10.07.2026','green')">
+              <td style="font-family:monospace;color:var(--grey-4)">#K-02</td><td>Sodi RX8</td><td>2022</td><td>298 h</td><td>10.04.2026</td><td>10.07.2026</td><td><span class="badge badge-green">Einsatzbereit</span></td>
+            </tr>
+            <tr onclick="openKartPanel('K-03','CRG Road Rebel','2020','681 h','01.03.2026','–','red')">
+              <td style="font-family:monospace;color:var(--grey-4)">#K-03</td><td>CRG Road Rebel</td><td>2020</td><td>681 h</td><td>01.03.2026</td><td>–</td><td><span class="badge badge-red">Außer Betrieb</span></td>
+            </tr>
+            <tr onclick="openKartPanel('K-04','Sodi RX8','2023','144 h','20.04.2026','20.07.2026','green')">
+              <td style="font-family:monospace;color:var(--grey-4)">#K-04</td><td>Sodi RX8</td><td>2023</td><td>144 h</td><td>20.04.2026</td><td>20.07.2026</td><td><span class="badge badge-green">Einsatzbereit</span></td>
+            </tr>
+            <tr onclick="openKartPanel('K-05','Tony Kart Racer','2021','420 h','08.05.2026','08.08.2026','green')">
+              <td style="font-family:monospace;color:var(--grey-4)">#K-05</td><td>Tony Kart Racer</td><td>2021</td><td>420 h</td><td>08.05.2026</td><td>08.08.2026</td><td><span class="badge badge-green">Einsatzbereit</span></td>
+            </tr>
+            <tr onclick="openKartPanel('K-07','Birel ART C28','2022','388 h','12.05.2026','12.08.2026','green')">
+              <td style="font-family:monospace;color:var(--grey-4)">#K-07</td><td>Birel ART C28</td><td>2022</td><td>388 h</td><td>12.05.2026</td><td>12.08.2026</td><td><span class="badge badge-green">Einsatzbereit</span></td>
+            </tr>
+            <tr onclick="openKartPanel('K-12','Sodi RX8','2021','502 h','10.03.2026','–','yellow')">
+              <td style="font-family:monospace;color:var(--grey-4)">#K-12</td><td>Sodi RX8</td><td>2021</td><td>502 h</td><td>10.03.2026</td><td>–</td><td><span class="badge badge-yellow">In Wartung</span></td>
+            </tr>
+            <tr onclick="openKartPanel('K-15','CRG Road Rebel','2023','88 h','02.05.2026','02.08.2026','green')">
+              <td style="font-family:monospace;color:var(--grey-4)">#K-15</td><td>CRG Road Rebel</td><td>2023</td><td>88 h</td><td>02.05.2026</td><td>02.08.2026</td><td><span class="badge badge-green">Einsatzbereit</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ─ Wartungsaufträge ─ -->
+    <div id="page-wartung" class="page">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Wartungsaufträge</div>
+          <div class="page-sub">3 offene · 1 überfällig</div>
+        </div>
+        <button class="btn btn-primary">+ Auftrag erstellen</button>
+      </div>
+
+      <div class="kanban">
+        <!-- Offen -->
+        <div class="kanban-col">
+          <div class="kanban-col-title">Offen <span class="col-count">3</span></div>
+          <div class="kanban-card">
+            <div class="kanban-card-id">W-031 · Kart #K-12</div>
+            <div class="kanban-card-title">Bremsinspektion & Beläge tauschen</div>
+            <div class="kanban-card-meta">
+              <span>Fällig: 26.05.2026</span>
+              <div class="priority-dot" style="background:var(--yellow)"></div>
+            </div>
+          </div>
+          <div class="kanban-card">
+            <div class="kanban-card-id">W-029 · Kart #K-03</div>
+            <div class="kanban-card-title">Motorrevision nach Schaden</div>
+            <div class="kanban-card-meta">
+              <span style="color:var(--red)">Überfällig!</span>
+              <div class="priority-dot" style="background:var(--red)"></div>
+            </div>
+          </div>
+          <div class="kanban-card">
+            <div class="kanban-card-id">W-032 · Kart #K-08</div>
+            <div class="kanban-card-title">Reifenwechsel Vorderachse</div>
+            <div class="kanban-card-meta">
+              <span>Fällig: 01.06.2026</span>
+              <div class="priority-dot" style="background:var(--green)"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- In Bearbeitung -->
+        <div class="kanban-col">
+          <div class="kanban-col-title">In Bearbeitung <span class="col-count">2</span></div>
+          <div class="kanban-card">
+            <div class="kanban-card-id">W-028 · Kart #K-11</div>
+            <div class="kanban-card-title">Vergaser einstellen & Luftfilter</div>
+            <div class="kanban-card-meta">
+              <span>Seit: 20.05.2026</span>
+              <div class="priority-dot" style="background:var(--yellow)"></div>
+            </div>
+          </div>
+          <div class="kanban-card">
+            <div class="kanban-card-id">W-030 · Kart #K-16</div>
+            <div class="kanban-card-title">Routineservice 500-h-Inspektion</div>
+            <div class="kanban-card-meta">
+              <span>Seit: 22.05.2026</span>
+              <div class="priority-dot" style="background:var(--green)"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Abgeschlossen -->
+        <div class="kanban-col">
+          <div class="kanban-col-title">Abgeschlossen <span class="col-count">4</span></div>
+          <div class="kanban-card" style="opacity:0.6">
+            <div class="kanban-card-id">W-027 · Kart #K-07</div>
+            <div class="kanban-card-title">Ölwechsel & Zündkerzen</div>
+            <div class="kanban-card-meta"><span>Erledigt: 23.05.2026</span><span style="color:var(--green)">✓</span></div>
+          </div>
+          <div class="kanban-card" style="opacity:0.6">
+            <div class="kanban-card-id">W-026 · Kart #K-02</div>
+            <div class="kanban-card-title">Lenkgestänge prüfen</div>
+            <div class="kanban-card-meta"><span>Erledigt: 19.05.2026</span><span style="color:var(--green)">✓</span></div>
+          </div>
+          <div class="kanban-card" style="opacity:0.6">
+            <div class="kanban-card-id">W-025 · Kart #K-05</div>
+            <div class="kanban-card-title">Kettenwechsel</div>
+            <div class="kanban-card-meta"><span>Erledigt: 15.05.2026</span><span style="color:var(--green)">✓</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─ Kunden ─ -->
+    <div id="page-kunden" class="page">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Kunden</div>
+          <div class="page-sub">248 registrierte Kunden</div>
+        </div>
+        <button class="btn btn-primary">+ Kunde anlegen</button>
+      </div>
+
+      <div class="table-card">
+        <div class="table-header">
+          <div class="table-title">Kundenliste</div>
+          <input class="search-input" placeholder="🔍  Name oder ID …" />
+        </div>
+        <table>
+          <thead>
+            <tr><th>ID</th><th>Name</th><th>Mitgliedschaft</th><th>Fahrten gesamt</th><th>Letzte Fahrt</th><th>Status</th></tr>
+          </thead>
+          <tbody>
+            <tr><td style="font-family:monospace;color:var(--grey-4)">#C-001</td><td>Anna Becker</td><td>Premium</td><td>87</td><td>22.05.2026</td><td><span class="badge badge-green">Aktiv</span></td></tr>
+            <tr><td style="font-family:monospace;color:var(--grey-4)">#C-002</td><td>Jonas Müller</td><td>Standard</td><td>32</td><td>18.05.2026</td><td><span class="badge badge-green">Aktiv</span></td></tr>
+            <tr><td style="font-family:monospace;color:var(--grey-4)">#C-003</td><td>Tim Schneider</td><td>Standard</td><td>1</td><td>23.05.2026</td><td><span class="badge badge-blue">Neu</span></td></tr>
+            <tr><td style="font-family:monospace;color:var(--grey-4)">#C-004</td><td>Laura Hoffmann</td><td>Premium</td><td>214</td><td>21.05.2026</td><td><span class="badge badge-green">Aktiv</span></td></tr>
+            <tr><td style="font-family:monospace;color:var(--grey-4)">#C-005</td><td>Felix Wagner</td><td>Standard</td><td>11</td><td>05.04.2026</td><td><span class="badge badge-yellow">Inaktiv</span></td></tr>
+            <tr><td style="font-family:monospace;color:var(--grey-4)">#C-006</td><td>Sophie Klein</td><td>Premium</td><td>156</td><td>23.05.2026</td><td><span class="badge badge-green">Aktiv</span></td></tr>
+            <tr><td style="font-family:monospace;color:var(--grey-4)">#C-007</td><td>Markus Braun</td><td>Standard</td><td>44</td><td>15.05.2026</td><td><span class="badge badge-green">Aktiv</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ─ Streckenplan ─ -->
+    <div id="page-strecke" class="page">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Streckenplan</div>
+          <div class="page-sub">Live-Status · Heute geöffnet 09:00 – 22:00</div>
+        </div>
+        <div style="display:flex;gap:10px">
+          <button class="btn btn-ghost">Streckenmodus</button>
+          <button class="btn btn-primary">Session starten</button>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 300px;gap:16px">
+        <!-- Track SVG -->
+        <div class="table-card" style="padding:32px;display:flex;align-items:center;justify-content:center;min-height:400px">
+          <svg viewBox="0 0 500 340" width="100%" style="max-width:500px">
+            <!-- outer track -->
+            <rect x="30" y="30" width="440" height="280" rx="90" fill="none" stroke="#2a2a2a" stroke-width="50"/>
+            <!-- inner track -->
+            <rect x="100" y="100" width="300" height="140" rx="50" fill="#111" stroke="#2a2a2a" stroke-width="4"/>
+            <!-- track surface -->
+            <rect x="30" y="30" width="440" height="280" rx="90" fill="none" stroke="#1e1e1e" stroke-width="48"/>
+            <rect x="30" y="30" width="440" height="280" rx="90" fill="none" stroke="#333" stroke-width="2"/>
+            <rect x="82" y="82" width="336" height="176" rx="68" fill="none" stroke="#333" stroke-width="2"/>
+
+            <!-- start/finish line -->
+            <rect x="30" y="148" width="54" height="4" fill="#555"/>
+            <rect x="30" y="148" width="9" height="4" fill="white"/>
+            <rect x="48" y="148" width="9" height="4" fill="white"/>
+
+            <!-- Kart dots -->
+            <circle cx="60" cy="130" r="8" fill="var(--green)"/>
+            <text x="73" y="134" font-size="10" fill="#aaa" font-family="monospace">K-01</text>
+
+            <circle cx="120" cy="60" r="8" fill="var(--green)"/>
+            <text x="133" y="64" font-size="10" fill="#aaa" font-family="monospace">K-04</text>
+
+            <circle cx="300" cy="40" r="8" fill="var(--green)"/>
+            <text x="313" y="44" font-size="10" fill="#aaa" font-family="monospace">K-05</text>
+
+            <circle cx="450" cy="140" r="8" fill="var(--yellow)"/>
+            <text x="380" y="134" font-size="10" fill="#aaa" font-family="monospace">K-07</text>
+
+            <circle cx="400" cy="300" r="8" fill="var(--green)"/>
+            <text x="333" y="307" font-size="10" fill="#aaa" font-family="monospace">K-02</text>
+
+            <circle cx="170" cy="310" r="8" fill="var(--green)"/>
+            <text x="183" y="314" font-size="10" fill="#aaa" font-family="monospace">K-15</text>
+
+            <!-- infield label -->
+            <text x="250" y="170" font-size="13" fill="#333" text-anchor="middle" font-family="sans-serif">INFIELD</text>
+            <text x="250" y="188" font-size="10" fill="#2a2a2a" text-anchor="middle" font-family="sans-serif">720 m</text>
+          </svg>
+        </div>
+
+        <!-- Live panel -->
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <div class="stat-card">
+            <div class="stat-label">Aktive Karts</div>
+            <div class="stat-value" style="font-size:24px">6</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Aktuelle Session</div>
+            <div class="stat-value" style="font-size:20px;color:var(--green)">14:22</div>
+            <div class="stat-delta">läuft · noch 8 Min.</div>
+          </div>
+          <div class="table-card" style="flex:1">
+            <div class="table-header" style="padding:12px 16px">
+              <div class="table-title" style="font-size:12px">Rundenzeiten</div>
+            </div>
+            <table>
+              <thead><tr><th>Kart</th><th>Letzte Runde</th></tr></thead>
+              <tbody>
+                <tr><td style="font-family:monospace">#K-01</td><td style="color:var(--green)">1:24.3</td></tr>
+                <tr><td style="font-family:monospace">#K-04</td><td>1:27.8</td></tr>
+                <tr><td style="font-family:monospace">#K-05</td><td>1:26.1</td></tr>
+                <tr><td style="font-family:monospace">#K-07</td><td style="color:var(--yellow)">1:31.4</td></tr>
+                <tr><td style="font-family:monospace">#K-02</td><td>1:28.9</td></tr>
+                <tr><td style="font-family:monospace">#K-15</td><td>1:25.6</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- ══ KART DETAIL PANEL ══ -->
+<div class="panel-overlay" id="kartPanel" onclick="closePanelOnBg(event)">
+  <div class="panel">
+    <div class="panel-head">
+      <div>
+        <div class="panel-kart-id" id="panelId">Kart #K-01</div>
+        <div class="panel-kart-model" id="panelModel">Sodi RX8 · 2022</div>
+      </div>
+      <button class="panel-close" onclick="closePanel()">✕</button>
+    </div>
+
+    <div id="panelBadge"></div>
+
+    <div class="detail-grid" style="margin-top:16px">
+      <div class="detail-item">
+        <div class="detail-item-label">Betriebsstunden</div>
+        <div class="detail-item-value" id="panelHours">312 h</div>
+      </div>
+      <div class="detail-item">
+        <div class="detail-item-label">Letzter Service</div>
+        <div class="detail-item-value" id="panelLastService">15.04.2026</div>
+      </div>
+      <div class="detail-item">
+        <div class="detail-item-label">Nächster Service</div>
+        <div class="detail-item-value" id="panelNextService">15.07.2026</div>
+      </div>
+      <div class="detail-item">
+        <div class="detail-item-label">Fahrten gesamt</div>
+        <div class="detail-item-value">1.248</div>
+      </div>
+    </div>
+
+    <div class="section-label">Servicehistorie</div>
+    <div>
+      <div class="history-item">
+        <div class="history-date">15.04.2026</div>
+        <div class="history-text">Ölwechsel, Luftfilter, Zündkerzen · M. Fischer</div>
+      </div>
+      <div class="history-item">
+        <div class="history-date">10.01.2026</div>
+        <div class="history-text">250-h-Inspektion, Kettenspannung · M. Fischer</div>
+      </div>
+      <div class="history-item">
+        <div class="history-date">03.09.2025</div>
+        <div class="history-text">Vergaser gereinigt, Reifenwechsel VA · K. Bauer</div>
+      </div>
+      <div class="history-item">
+        <div class="history-date">12.05.2025</div>
+        <div class="history-text">100-h-Inspektion komplett · M. Fischer</div>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:10px;margin-top:24px">
+      <button class="btn btn-primary" style="flex:1">Wartungsauftrag</button>
+      <button class="btn btn-ghost" style="flex:1">Bearbeiten</button>
+    </div>
+  </div>
+</div>
+
+<script>
+function doLogin() {
+  document.getElementById('login').classList.remove('active');
+  document.getElementById('app').classList.add('active');
+}
+
+function doLogout() {
+  document.getElementById('app').classList.remove('active');
+  document.getElementById('login').classList.add('active');
+}
+
+function showPage(id, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  el.classList.add('active');
+}
+
+function openKartPanel(id, model, year, hours, lastSvc, nextSvc, status) {
+  document.getElementById('panelId').textContent = 'Kart #' + id;
+  document.getElementById('panelModel').textContent = model + ' · ' + year;
+  document.getElementById('panelHours').textContent = hours;
+  document.getElementById('panelLastService').textContent = lastSvc;
+  document.getElementById('panelNextService').textContent = nextSvc;
+  const badges = { green: 'badge-green', yellow: 'badge-yellow', red: 'badge-red' };
+  const labels = { green: 'Einsatzbereit', yellow: 'In Wartung', red: 'Außer Betrieb' };
+  document.getElementById('panelBadge').innerHTML = `<span class="badge ${badges[status]}">${labels[status]}</span>`;
+  document.getElementById('kartPanel').classList.add('open');
+}
+
+function closePanel() {
+  document.getElementById('kartPanel').classList.remove('open');
+}
+
+function closePanelOnBg(e) {
+  if (e.target === document.getElementById('kartPanel')) closePanel();
+}
+</script>
+</body>
+</html>
